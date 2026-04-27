@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login &mdash; Resin Art Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="google" content="notranslate">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #C5A044;
+      --gold-light: #D4AF37;
+      --rose: #E8A0BF;
+      --cream: #FFF8F0;
+      --blush: #F9E4E4;
+      --text: #3D2B1F;
+      --text-light: #6B5B50;
+      --text-muted: #9A8A7E;
+      --glass: rgba(255,248,240,0.9);
+      --glass-border: rgba(197,160,68,0.25);
+      --error: #e74c3c;
+      --success: #27ae60;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #FFF8F0 0%, #F9E4E4 40%, #F2C4CE 70%, #F7E7CE 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.4;
+      animation: orbFloat 8s infinite ease-in-out alternate;
+      pointer-events: none;
+    }
+    .orb-1 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(197,160,68,0.3), transparent); top: -100px; right: -100px; animation-duration: 10s; }
+    .orb-2 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(232,160,191,0.4), transparent); bottom: -80px; left: -80px; animation-duration: 7s; animation-delay: -3s; }
+    .orb-3 { width: 200px; height: 200px; background: radial-gradient(circle, rgba(197,160,68,0.2), transparent); top: 50%; left: 20%; animation-duration: 12s; animation-delay: -5s; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -30px) scale(1.1); }
+    }
+
+    .particle {
+      position: absolute;
+      width: 5px; height: 5px;
+      background: var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleRise 6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes particleRise {
+      0% { opacity: 0; transform: translateY(100px) scale(0); }
+      30% { opacity: 0.5; }
+      100% { opacity: 0; transform: translateY(-200px) scale(1); }
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 46px 42px;
+      box-shadow: 0 20px 60px rgba(197,160,68,0.15), 0 8px 32px rgba(0,0,0,0.06);
+      animation: cardEntrance 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-logo .logo-icon {
+      width: 70px; height: 70px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 25px rgba(197,160,68,0.35);
+      animation: logoFloat 3s infinite ease-in-out;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .login-logo h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .login-logo p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .login-form .form-group {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .login-form label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.3s;
+    }
+
+    .login-form input {
+      width: 100%;
+      padding: 14px 50px 14px 46px;
+      background: rgba(255,255,255,0.7);
+      border: 1.5px solid rgba(197,160,68,0.2);
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .login-form input:focus {
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 0 0 4px rgba(197,160,68,0.1);
+    }
+
+    .input-wrap:focus-within .input-icon { color: var(--gold); }
+
+
+
+    .lockout-bar {
+      display: none;
+      background: rgba(231, 76, 60, 0.1);
+      border: 1px solid rgba(231, 76, 60, 0.2);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--error);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      animation: alertSlide 0.3s ease;
+    }
+
+    @keyframes alertSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert-error {
+      background: rgba(231,76,60,0.1);
+      border: 1px solid rgba(231,76,60,0.2);
+      color: var(--error);
+    }
+
+    .alert-success {
+      background: rgba(39,174,96,0.1);
+      border: 1px solid rgba(39,174,96,0.2);
+      color: var(--success);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(197,160,68,0.35);
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-login:hover::before { left: 100%; }
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(197,160,68,0.45);
+    }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-login .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    .btn-login.loading .btn-text { display: none; }
+    .btn-login.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .back-link a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .back-link a:hover { color: #9A7B2E; }
+
+    /* Credentials hint box */
+    .credentials-hint {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: rgba(197,160,68,0.08);
+      border: 1.5px dashed rgba(197,160,68,0.4);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .cred-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 0.85rem;
+    }
+
+    .cred-row span { color: var(--text-muted); }
+
+    .cred-row strong {
+      background: rgba(197,160,68,0.15);
+      color: #7A5B1E;
+      padding: 3px 14px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      border: 1px solid rgba(197,160,68,0.3);
+    }
+
+    .cred-note {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .security-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .card-shake { animation: shake 0.5s ease; }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="login-container">
+    <div class="login-card" id="loginCard">
+      <div class="login-logo">
+        <div class="logo-icon">🔐</div>
+        <h1>Admin Portal</h1>
+        <p>Resin Art Studio</p>
+      </div>
+
+      <div class="lockout-bar" id="lockoutBar"></div>
+      <div class="alert" id="alertBox"></div>
+
+      <form class="login-form" id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="username" placeholder="Enter admin username" required autocomplete="off">
+            <span class="input-icon">👤</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Enter secure password" required autocomplete="new-password">
+            <span class="input-icon">🔒</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login" id="loginBtn">
+          <span class="btn-text">Access Dashboard</span>
+          <div class="spinner"></div>
+        </button>
+      </form>
+
+      <div class="back-link">
+        <a href="index.html">&larr; Back to Website</a>
+      </div>
+
+
+
+      <div class="security-badge">
+        🔒 Secured &middot; Private Access Only
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Floating particles
+    for (let i = 0; i < 15; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDelay = Math.random() * 6 + 's';
+      p.style.animationDuration = (5 + Math.random() * 5) + 's';
+      document.body.appendChild(p);
+    }
+
+    // ===== AUTH CONFIG =====
+    // Default credentials: siddhant / 9960262666
+    const ADMIN_USER_HASH = '3477e5f0bebcbadab458297d38ee342a219d431f2e6848886658f44c8487bf28'; // sha256('siddhant')
+    const ADMIN_PASS_HASH = '657100ae93e8f10e955b14ef2d4abadb1c93516ec5454c427b63c6699ce8a091'; // sha256('9960262666')
+
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MINUTES = 15;
+    const SESSION_KEY = 'harshita_admin_session';
+    const LOCKOUT_KEY = 'harshita_admin_lockout';
+    const ATTEMPTS_KEY = 'harshita_admin_attempts';
+
+    // Load saved credentials if updated
+    function getCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('hra_credentials') || 'null');
+        if (saved) return saved;
+      } catch {}
+      return { userHash: ADMIN_USER_HASH, passHash: ADMIN_PASS_HASH };
+    }
+
+    // Already logged in?
+    if (sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
+      window.location.href = 'admin-dashboard.html';
+    }
+
+    // SHA-256 hash
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Removed toggle password functionality for enhanced security
+
+    function showAlert(msg, type = 'error') {
+      const box = document.getElementById('alertBox');
+      box.className = 'alert alert-' + type;
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').style.display = 'none';
+    }
+
+    function checkLockout() {
+      const lockoutData = JSON.parse(localStorage.getItem(LOCKOUT_KEY) || 'null');
+      if (!lockoutData) return false;
+      const now = Date.now();
+      if (now < lockoutData.until) {
+        const remaining = Math.ceil((lockoutData.until - now) / 60000);
+        const bar = document.getElementById('lockoutBar');
+        bar.style.display = 'block';
+        bar.textContent = 'Too many failed attempts. Try again in ' + remaining + ' minute' + (remaining > 1 ? 's' : '') + '.';
+        document.getElementById('loginBtn').disabled = true;
+        return true;
+      } else {
+        localStorage.removeItem(LOCKOUT_KEY);
+        localStorage.removeItem(ATTEMPTS_KEY);
+        return false;
+      }
+    }
+
+    function recordFailedAttempt() {
+      let attempts = parseInt(localStorage.getItem(ATTEMPTS_KEY) || '0') + 1;
+      localStorage.setItem(ATTEMPTS_KEY, attempts);
+      if (attempts >= MAX_ATTEMPTS) {
+        const lockoutData = { until: Date.now() + LOCKOUT_MINUTES * 60 * 1000 };
+        localStorage.setItem(LOCKOUT_KEY, JSON.stringify(lockoutData));
+        checkLockout();
+        return;
+      }
+      const remaining = MAX_ATTEMPTS - attempts;
+      showAlert('Invalid credentials. ' + remaining + ' attempt' + (remaining > 1 ? 's' : '') + ' remaining.');
+    }
+
+    function clearFailedAttempts() {
+      localStorage.removeItem(ATTEMPTS_KEY);
+      localStorage.removeItem(LOCKOUT_KEY);
+    }
+
+    checkLockout();
+    setInterval(checkLockout, 10000);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (checkLockout()) return;
+      hideAlert();
+
+      const btn = document.getElementById('loginBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      await new Promise(r => setTimeout(r, 800));
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      const userHash = await sha256(username);
+      const passHash = await sha256(password);
+
+      const creds = getCredentials();
+
+      if (userHash === creds.userHash && passHash === creds.passHash) {
+        clearFailedAttempts();
+        const session = {
+          authenticated: true,
+          time: Date.now(),
+          expires: Date.now() + 8 * 60 * 60 * 1000
+        };
+        sessionStorage.setItem(SESSION_KEY, 'authenticated');
+        sessionStorage.setItem('harshita_admin_session_data', JSON.stringify(session));
+        showAlert('Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = 'admin-dashboard.html';
+        }, 800);
+      } else {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        document.getElementById('loginCard').classList.add('card-shake');
+        setTimeout(() => document.getElementById('loginCard').classList.remove('card-shake'), 500);
+        recordFailedAttempt();
+      }
+    });
+  </script>
+</body>
+</html>
